@@ -8,7 +8,7 @@ window.LLM3D_CONFIG={
 sources:{aa:"AA chart",p50:"OpenRouter p50",p90:"OpenRouter p90",task:"AA time per task"},
 modes:{
   aa:{kind:"tok",tmax:30,tstep:5,limit:100,smin:30,smax:240,sstep:5},
-  p50:{kind:"tok",tmax:35,tstep:5,limit:60,smin:30,smax:240,sstep:5},
+  p50:{kind:"tok",tmax:40,tstep:5,limit:60,smin:30,smax:240,sstep:5},
   p90:{kind:"tok",tmax:25,tstep:5,limit:100,smin:30,smax:240,sstep:5},
   task:{kind:"task",tmax:3000,tstep:500,limit:1000,smin:100,smax:3000,sstep:50}
 },
@@ -17,7 +17,7 @@ defaultMode:"p90",
 // Cost metrics (log axis). cmin/cmax = axis range, ticks = grid lines, limit = default max-cost threshold.
 costModes:{
   task:{label:"Cost per task (AA)",axis:"Cost per task (USD, log)",cmin:0.01,cmax:30,ticks:[0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20],limit:2},
-  mtok:{label:"$ per M tokens (OpenRouter, blended)",axis:"Blended price, USD per M tokens (log)",cmin:0.1,cmax:30,ticks:[0.1,0.2,0.5,1,2,5,10,20],limit:3}
+  mtok:{label:"$ per M tokens (OpenRouter, blended)",axis:"Blended price, USD per M tokens (log)",cmin:0.05,cmax:30,ticks:[0.05,0.1,0.2,0.5,1,2,5,10,20],limit:3}
 },
 defaultCostMode:"task",
 blendInputWeight:3, // $/M blend = (w*input + output) / (w+1); 3 = AA's 3:1 convention
