@@ -100,6 +100,15 @@ footer { color:var(--muted); font-size:12.5px; }
     <div class="meta" id="meta"></div>
   </header>
 
+  <section class="panel" aria-labelledby="snapshot-heading">
+    <div class="head"><div><h2 id="snapshot-heading">At a glance</h2><p class="note">Balanced accuracy shown; every perfect score below is TP 33/33 and TN 216/216, with FP 0 and FN 0 across its complete runs.</p></div></div>
+    <div class="threshold-grid">
+      <article class="stat"><h3>Threshold 0.3</h3><div class="value">100.0%</div><div class="muted"><strong>nace-ai/drex-max</strong> alone</div></article>
+      <article class="stat"><h3>Threshold 0.4</h3><div class="value">100.0%</div><div class="muted">perplexity/pplx-decider-v1.2, nace-ai/drex-max, nace-ai/drex-max-v2</div></article>
+      <article class="stat"><h3>Threshold 0.5</h3><div class="value">100.0%</div><div class="muted">8 models tie; use the side-by-side table for all exact counts.</div></article>
+    </div>
+  </section>
+
   <section class="panel" aria-label="Benchmark controls">
     <div class="head">
       <div><h2>Models and decision threshold</h2><p class="note">Selection updates the plots and tables. “Cut-off” applies to scores on the 0–2 scale, inclusively.</p></div>
