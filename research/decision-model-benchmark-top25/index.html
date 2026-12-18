@@ -73,8 +73,7 @@ svg .axis { stroke:var(--line); } svg .grid { stroke:var(--grid); }
 svg .model-label { fill:var(--ink); font-size:10.5px; }
 svg .focus-boundary { stroke:var(--accent); stroke-width:1.5; stroke-dasharray:5 4; }
 .series-legend { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:8px; color:var(--muted); font-size:12px; }
-.series-legend span { white-space:nowrap; }.series-legend b { font-size:14px; }
-.series-30 b { color:#1769e0; }.series-40 b { color:#7c3aed; }.series-50 b { color:#c45b13; }
+.series-legend span { white-space:nowrap; }.series-legend b { color:var(--ink); font-size:14px; }
 .tablewrap { overflow-x:auto; border:1px solid var(--line); border-radius:9px; }
 table { border-collapse:collapse; width:100%; font-size:12.5px; font-variant-numeric:tabular-nums; }
 th,td { padding:9px 10px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
@@ -192,7 +191,7 @@ const SOURCE = {
 };
 const THRESHOLDS = ARTIFACT.settings.thresholds;
 let activeThreshold = "all";
-const SERIES = {0.3:{color:"#1769e0",shape:"circle"},0.4:{color:"#7c3aed",shape:"diamond"},0.5:{color:"#c45b13",shape:"square"}};
+const SERIES = {0.3:{shape:"circle"},0.4:{shape:"diamond"},0.5:{shape:"square"}};
 const ACCURACY_TICKS = [0,.4,.8,.85,.9,.95,1];
 const activeSortThreshold = () => activeThreshold === "all" ? .4 : Number(activeThreshold);
 const visibleThresholds = () => activeThreshold === "all" ? THRESHOLDS : [Number(activeThreshold)];
@@ -204,7 +203,7 @@ const pct = (value) => value == null ? "—" : `${(value * 100).toFixed(1)}%`;
 const usd = (value) => value == null ? "—" : `$${value.toFixed(6)}`;
 const shortId = (id) => id.includes("/") ? id.split("/").slice(1).join("/") : id;
 const palette = ["#1769e0","#7c3aed","#d33f8d","#0f8b6d","#c45b13","#2e7d9a","#8b5a2b","#5771c4","#a33d3d"];
-ARTIFACT.models.forEach((m,i) => { m.color = palette[i % palette.length]; m.hasData = m.completeRuns > 0; });
+ARTIFACT.models.forEach((m) => { m.color = palette[(m.rank - 1) % palette.length]; m.hasData = m.completeRuns > 0; });
 const modelFor = (id) => ARTIFACT.models.find((m) => m.model === id);
 const thresholdFor = (model, threshold=activeSortThreshold()) => model.thresholds.find((x) => x.threshold === threshold);
 const costPerRun = (model) => model.costUsd.complete && model.completeRuns ? model.costUsd.reported / model.completeRuns : null;
@@ -244,12 +243,12 @@ function drawChips() {
   $("#top10").onclick=() => { selected.clear(); ARTIFACT.models.filter((m) => m.rank <= 10 && m.hasData).forEach((m) => selected.add(m.model)); render(); };
 }
 function svgElement(name, attrs={}, text) { const node=document.createElementNS("http://www.w3.org/2000/svg",name); for (const [k,v] of Object.entries(attrs)) node.setAttribute(k,v); if (text != null) node.textContent=text; return node; }
-function addMarker(group,x,y,threshold) {
+function addMarker(group,x,y,threshold,modelColor) {
   const series=SERIES[threshold];
-  const attrs={fill:threshold === .4 ? "var(--panel)" : series.color,stroke:series.color,"stroke-width":2,"data-threshold":threshold.toFixed(2)};
-  if (series.shape === "circle") return group.append(svgElement("circle",{...attrs,cx:x,cy:y,r:8,fill:series.color,"fill-opacity":.22}));
-  if (series.shape === "diamond") return group.append(svgElement("polygon",{...attrs,points:`${x},${y-7} ${x+7},${y} ${x},${y+7} ${x-7},${y}`}));
-  return group.append(svgElement("rect",{...attrs,x:x-4,y:y-4,width:8,height:8}));
+  const attrs={fill:modelColor,"fill-opacity":.14,stroke:modelColor,"stroke-width":2,"data-threshold":threshold.toFixed(2),"data-model-color":modelColor};
+  if (series.shape === "circle") return group.append(svgElement("circle",{...attrs,cx:x,cy:y,r:8.5}));
+  if (series.shape === "diamond") return group.append(svgElement("polygon",{...attrs,points:`${x},${y-6.5} ${x+6.5},${y} ${x},${y+6.5} ${x-6.5},${y}`}));
+  return group.append(svgElement("rect",{...attrs,x:x-4.5,y:y-4.5,width:9,height:9}));
 }
 function drawScatter(containerId, metric) {
   const box=$(containerId); box.innerHTML="";
@@ -270,7 +269,7 @@ function drawScatter(containerId, metric) {
   svg.append(svgElement("text",{x:(L+W-R)/2,y:H-6,"text-anchor":"middle"},metric === "latency" ? "Mean latency, ms (lower is better)" : "Provider-reported cost per complete run, USD (lower is better)"));
   svg.append(svgElement("text",{transform:`translate(14 ${(T+H-B)/2}) rotate(-90)`,"text-anchor":"middle"},"Balanced accuracy · focus scale (true %)"));
   for (const p of points) { const accuracy=balancedAccuracy(p.t), x=X(p.value), y=Y(accuracy); const group=svgElement("g",{tabindex:"0","data-model":p.m.model,"data-threshold":p.threshold.toFixed(2),"data-accuracy":accuracy,"data-x-value":p.value,"aria-label":`${p.m.model}, threshold ${p.threshold.toFixed(2)}: ${pct(accuracy)} balanced accuracy, ${metric} ${metric === "latency" ? p.value.toFixed(1)+" ms" : "$"+p.value.toFixed(6)}`});
-    addMarker(group,x,y,p.threshold);
+    addMarker(group,x,y,p.threshold,p.m.color);
     if (points.length <= 12) group.append(svgElement("text",{x:x+10,y:y-8,class:"model-label"},shortId(p.m.model)));
     const tipHtml=`<strong>${escapeHtml(p.m.model)}</strong><br>Threshold: ${p.threshold.toFixed(2)}<br>Balanced accuracy: ${pct(accuracy)}<br>${metric === "latency" ? `Mean latency: ${p.value.toFixed(1)} ms` : `Cost/complete run: $${p.value.toFixed(6)}`}<br>${p.m.completeRuns}/${p.m.expectedRuns} complete runs`;
     group.onmousemove=(event) => showTip(event,tipHtml); group.onmouseleave=hideTip; group.onfocus=(event) => showTip({clientX:box.getBoundingClientRect().left+20,clientY:box.getBoundingClientRect().top+20},tipHtml); group.onblur=hideTip; svg.append(group);
